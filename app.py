@@ -7,7 +7,7 @@ from src.retrieval import Retriever
 from src.generation import generate_answer
 from pathlib import Path
 import os
-import pymupdf as fitz
+import pymupdf
 # import streamlit.components.v1 as components #deprecated, use st.iframe instead
 
 PDF_DIR = Path("static") # so the file can be served by streamlit cloud
@@ -22,7 +22,16 @@ st.set_page_config(page_title="Talk to My PhD", page_icon="🎓",
     initial_sidebar_state="expanded"
 )
 st.title("🎓 Talk to My PhD")
-st.markdown("A little RAG demosntration: ask questions about my PhD thesis, grounded in the actual text.")
+st.subheader("Retrieval Augmented Generation: ask questions about my PhD thesis, grounded in the actual text.")
+
+st.markdown("""**Stack**:
+- **Chunking**: read & clean pdf, and chunk it with sentence-aware overlap (different sizes of chunks + page number). Saved in JSON.
+- **Embedding**: sentence transformer and model all-MiniLM-L6-v2. Stored in FAISS index.
+- **Retrieval**: search the FAISS index (same model) for the 5 most relevant chunks for a query.
+- **Generation**: build a prompt with the query and the retrieved chunks, and call Mistral API to generate an answer with model ministral-3b-latest
+- **Front end**: streamlit cloud. Added option to display pdf and jump to relevant page."""
+            )
+
 
 @st.cache_resource
 def load_retriever():
@@ -32,12 +41,12 @@ def load_retriever():
 @st.cache_data
 def render_pdf_page(page_number: int) -> bytes:
     """Render a 1-based page of the thesis to PNG bytes."""
-    with fitz.open(PDF_FILE) as doc:
+    with pymupdf.open(PDF_FILE) as doc:
         return doc[page_number - 1].get_pixmap(dpi=130).tobytes("png")
 
 @st.cache_data
 def get_page_count() -> int:
-    with fitz.open(PDF_FILE) as doc:
+    with pymupdf.open(PDF_FILE) as doc:
         return len(doc)
 
 retriever = load_retriever()
