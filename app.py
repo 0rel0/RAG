@@ -97,7 +97,7 @@ if "show_pdf" not in st.session_state:
 #                     st.session_state.selected_page = r.get("page", 1)
 #                     st.session_state.show_pdf = True
 
-st.session_state.selected_page = st.number_input("Page", 1, get_page_count())                
+st.session_state.selected_page = st.number_input("Page", 1, 500)                
 st.write("show_pdf:", st.session_state.show_pdf)
 if True:
     if st.session_state.show_pdf:
